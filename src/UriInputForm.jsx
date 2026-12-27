@@ -29,11 +29,13 @@ class UriInputForm extends React.Component {
 
     render() {
         const requestUri = this.props.requestUri;
+        const pending = this.props.pending;
 
         return (
-            <div className='input-form'>
+            <div className={pending ? 'input-form pending' : 'input-form'}>
             <div>
                 <label htmlFor="request-uri">URL</label>
+                <span role="status">{pending ? 'Processing request…' : ''}</span>
                 <span className='clipboard' onClick={this.copyFromClipboard}>▶️ from clipboard</span>
             </div>
             <form onSubmit={this.handleSubmit}>
@@ -41,7 +43,7 @@ class UriInputForm extends React.Component {
                            value={requestUri} 
                            autoFocus={true}
                            onChange={this.handleChange} />
-                    <input type="submit" value="▶️"/>
+                    <input type="submit" value={pending ? "⏳" : "▶️"}/>
                 </form>
             </div>
         )

@@ -21,7 +21,8 @@ class CleanUriForm extends React.Component {
         this.state = {
             requestUri: "",
             message: undefined,
-            errors: []
+            errors: [],
+            pending: false
         };
         
         this.onUriChange = this.onUriChange.bind(this);
@@ -34,7 +35,18 @@ class CleanUriForm extends React.Component {
         });
     }
 
+    setPending(pending) {
+        // setState takes effect later, but the check in onSubmit needs the value at once
+        this.pending = pending;
+        this.setState({
+            pending: pending
+        });
+    }
+
     onSubmit(uri) {
+        if (this.pending)
+            return;
+
         let requestUri = this.state.requestUri;
         if (uri) {
             requestUri = uri;
@@ -42,6 +54,7 @@ class CleanUriForm extends React.Component {
         }
 
         const url = getApiGateway() + 'reduce?meta=IT&uri=' + encodeURIComponent(requestUri);
+        this.setPending(true);
         fetch(url, {
             mode: 'cors'
         })
@@ -85,7 +98,8 @@ class CleanUriForm extends React.Component {
                 message: undefined,
                 errors: [error.message]
             })
-        );
+        )
+        .finally(() => this.setPending(false));
     }
 
     render() {
@@ -94,6 +108,7 @@ class CleanUriForm extends React.Component {
         return (
             <div className="cleanUriForm">
                 <UriInputForm requestUri={this.state.requestUri} 
+                              pending={this.state.pending}
                               changeHandler= {this.onUriChange} 
                               submitHandler={this.onSubmit}/>
                 <ErrorList errors={errors}/>

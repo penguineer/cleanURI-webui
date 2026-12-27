@@ -74,3 +74,13 @@ div.input-form input[type=submit] {
     border: none;
     color: var(--meta-text-color);
 }
+
+div.input-form.pending,
+div.input-form.pending input[type=submit] {
+    cursor: progress;
+}
+
+div.input-form.pending span.clipboard {
+    opacity: 0.4;
+    pointer-events: none;
+}
